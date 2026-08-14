@@ -5,10 +5,11 @@ Curso BD-143 - Programación II
 
 import os
 import pandas as pd
-from datos.extraer_turismo_pdf import procesar_carpeta, RAIZ_PROYECTO
+from datos.gestor_datos import GestorDatos
 from api.cliente_api import ClienteAPI
 from basedatos.gestor_basedatos import GestorBaseDatos
 
+RAIZ_PROYECTO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUTA_PDFS = os.path.join(RAIZ_PROYECTO, "data", "raw", "informes_ict")
 RUTA_CSV = os.path.join(RAIZ_PROYECTO, "data", "processed", "turismo.csv")
 
@@ -18,7 +19,8 @@ def main():
     # (solo hace falta correr esto si aún no existe el CSV, o si hay PDFs nuevos)
     if not os.path.exists(RUTA_CSV):
         print("No se encontró el CSV, extrayendo datos de los PDFs...")
-        procesar_carpeta(carpeta_pdfs=RUTA_PDFS, archivo_salida=RUTA_CSV)
+        gestor_datos = GestorDatos(carpeta_pdfs=RUTA_PDFS, archivo_salida=RUTA_CSV)
+        gestor_datos.exportar()
 
     # ---------- 2) Cargar el CSV de turismo ya procesado ----------
     df_turismo = pd.read_csv(RUTA_CSV)
@@ -37,17 +39,17 @@ def main():
     print(f"Clima cargado: {len(df_clima)} filas mensuales")
 
     # ---------- 4) Conectar a SQL Server y cargar ambas tablas ----------
-    gestor = GestorBaseDatos()
-    gestor.conectar()
+    gestor_bd = GestorBaseDatos()
+    gestor_bd.conectar()
 
-    gestor.crear_tabla()
-    gestor.insertar_datos(df_turismo)
+    gestor_bd.crear_tabla()
+    gestor_bd.insertar_datos(df_turismo)
 
-    gestor.crear_tabla_clima()
-    gestor.insertar_clima(df_clima)
+    gestor_bd.crear_tabla_clima()
+    gestor_bd.insertar_clima(df_clima)
 
     # ---------- 5) Verificar con una consulta que une ambas tablas ----------
-    resultado = gestor.consultar("""
+    resultado = gestor_bd.consultar("""
         SELECT TOP 10 t.pais, t.anio, t.mes_nombre, t.turistas, c.temp_promedio
         FROM turismo t
         JOIN clima c ON t.anio = c.anio AND t.mes_numero = c.mes_numero
@@ -56,7 +58,7 @@ def main():
     print("\nMuestra de turismo + clima combinados:")
     print(resultado)
 
-    gestor.cerrar()
+    gestor_bd.cerrar()
 
 
 if __name__ == "__main__":
