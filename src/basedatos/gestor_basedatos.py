@@ -8,7 +8,7 @@ import pandas as pd
 
 
 class GestorBaseDatos:
-    def __init__(self, servidor="LAPTOP-L4N4NE8F", base_datos="TurismoCR"):
+    def __init__(self, servidor="localhost\\SQLEXPRESS01", base_datos="TurismoCR"):
         self.servidor = servidor
         self.base_datos = base_datos
         self.conexion = None
