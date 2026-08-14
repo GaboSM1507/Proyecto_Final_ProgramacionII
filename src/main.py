@@ -1,1 +1,63 @@
-# Este es el punto de entrada del proyecto #
+"""
+Punto de entrada del proyecto: Análisis y Predicción del Turismo en Costa Rica
+Curso BD-143 - Programación II
+"""
+
+import os
+import pandas as pd
+from datos.extraer_turismo_pdf import procesar_carpeta, RAIZ_PROYECTO
+from api.cliente_api import ClienteAPI
+from basedatos.gestor_basedatos import GestorBaseDatos
+
+RUTA_PDFS = os.path.join(RAIZ_PROYECTO, "data", "raw", "informes_ict")
+RUTA_CSV = os.path.join(RAIZ_PROYECTO, "data", "processed", "turismo.csv")
+
+
+def main():
+    # ---------- 1) Extraer los datos de los PDFs del ICT y generar el CSV ----------
+    # (solo hace falta correr esto si aún no existe el CSV, o si hay PDFs nuevos)
+    if not os.path.exists(RUTA_CSV):
+        print("No se encontró el CSV, extrayendo datos de los PDFs...")
+        procesar_carpeta(carpeta_pdfs=RUTA_PDFS, archivo_salida=RUTA_CSV)
+
+    # ---------- 2) Cargar el CSV de turismo ya procesado ----------
+    df_turismo = pd.read_csv(RUTA_CSV)
+    print(f"CSV cargado: {len(df_turismo)} filas, {df_turismo['pais'].nunique()} países")
+
+    # ---------- 3) Consultar el clima histórico mensual (API Open-Meteo) ----------
+    anio_min = df_turismo["anio"].min()
+    anio_max = df_turismo["anio"].max()
+    print(f"Consultando clima de {anio_min}-01-01 a {anio_max}-12-31...")
+
+    cliente_api = ClienteAPI()
+    df_clima = cliente_api.obtener_clima_mensual(
+        fecha_inicio=f"{anio_min}-01-01",
+        fecha_fin=f"{anio_max}-12-31"
+    )
+    print(f"Clima cargado: {len(df_clima)} filas mensuales")
+
+    # ---------- 4) Conectar a SQL Server y cargar ambas tablas ----------
+    gestor = GestorBaseDatos()
+    gestor.conectar()
+
+    gestor.crear_tabla()
+    gestor.insertar_datos(df_turismo)
+
+    gestor.crear_tabla_clima()
+    gestor.insertar_clima(df_clima)
+
+    # ---------- 5) Verificar con una consulta que une ambas tablas ----------
+    resultado = gestor.consultar("""
+        SELECT TOP 10 t.pais, t.anio, t.mes_nombre, t.turistas, c.temp_promedio
+        FROM turismo t
+        JOIN clima c ON t.anio = c.anio AND t.mes_numero = c.mes_numero
+        ORDER BY t.anio, t.mes_numero
+    """)
+    print("\nMuestra de turismo + clima combinados:")
+    print(resultado)
+
+    gestor.cerrar()
+
+
+if __name__ == "__main__":
+    main()
