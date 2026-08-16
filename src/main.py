@@ -10,11 +10,13 @@ from api.cliente_api import ClienteAPI
 from basedatos.gestor_basedatos import GestorBaseDatos
 from eda.procesador_eda import ProcesadorEDA
 from visualizacion.visualizador import Visualizador
+from modelos.modelo_ml import ModeloML
+from helpers.utilidades import Utilidades
 
 RAIZ_PROYECTO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUTA_PDFS = os.path.join(RAIZ_PROYECTO, "data", "raw", "informes_ict")
 RUTA_CSV = os.path.join(RAIZ_PROYECTO, "data", "processed", "turismo.csv")
-
+RUTA_MODELO = os.path.join(RAIZ_PROYECTO, "modelos_guardados", "modelo_ml_entrenado.pkl")
 
 def main():
     # ---------- 1) Extraer los datos de los PDFs del ICT y generar el CSV ----------
@@ -81,6 +83,24 @@ def main():
     visualizador.grafico_heatmap_mes_anio(df_pivote)
     visualizador.grafico_boxplot_turistas(df_turismo)
 
+    # ---------- 8) Machine Learning: entrenar o cargar el modelo ----------
+    if os.path.exists(RUTA_MODELO):
+        print("\nModelo ya entrenado encontrado, cargando desde disco...")
+        modelo_ml = Utilidades.cargar_objeto(RUTA_MODELO)
+        print(f"Mejor modelo cargado: {modelo_ml.mejor_modelo_nombre}")
+    else:
+        print("\nNo hay modelo guardado, entrenando y comparando modelos (puede tardar unos minutos)...")
+        modelo_ml = ModeloML()
+        df_combinado_ml = modelo_ml.combinar_turismo_clima(df_turismo, df_clima)
+        X, y_log = modelo_ml.preparar_datos(df_combinado_ml)
+        X_train, X_test, y_train, y_test = modelo_ml.dividir_datos(X, y_log)
+
+        resultados_ml = modelo_ml.ejecutar_benchmarking(X_train, X_test, y_train, y_test)
+        print("\nResultados del benchmarking:")
+        print(resultados_ml.to_string(index=False))
+        print(f"\nMejor modelo: {modelo_ml.mejor_modelo_nombre}")
+
+        Utilidades.guardar_objeto(modelo_ml, RUTA_MODELO)
 
 if __name__ == "__main__":
     main()
