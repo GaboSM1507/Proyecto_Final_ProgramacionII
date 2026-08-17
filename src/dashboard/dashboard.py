@@ -3,6 +3,9 @@
 import os
 import sys
 
+# La ruta a src/ debe agregarse ANTES de las importaciones de los otros
+# módulos del proyecto (eda, helpers, api) -- si no, Python no los encuentra
+# al correr el archivo directamente con "streamlit run".
 RAIZ_PROYECTO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RUTA_SRC = os.path.join(RAIZ_PROYECTO, "src")
 if RUTA_SRC not in sys.path:
@@ -15,6 +18,8 @@ import streamlit as st
 from eda.procesador_eda import ProcesadorEDA
 from helpers.utilidades import Utilidades
 from api.cliente_api import ClienteAPI
+from visualizacion.mapas import Mapas
+from streamlit_folium import st_folium
 
 RUTA_CSV = os.path.join(RAIZ_PROYECTO, "data", "processed", "turismo.csv")
 RUTA_MODELO = os.path.join(RAIZ_PROYECTO, "modelos_guardados", "modelo_ml_entrenado.pkl")
@@ -50,14 +55,15 @@ class Dashboard:
         self.df_clima = _cargar_clima(anio_min, anio_max)
         self.eda = ProcesadorEDA(self.df_turismo, self.df_clima)
         self.modelo_ml = _cargar_modelo()
+        self.mapas = Mapas()
 
     # ---------- Punto de entrada ----------
     def ejecutar(self):
         st.set_page_config(page_title="Turismo Costa Rica", page_icon="🌴", layout="wide")
         st.title("🌴 Análisis y Predicción del Turismo en Costa Rica")
 
-        tab1, tab2, tab3, tab4 = st.tabs(
-            ["Panorama general", "Clima", "Países", "Predicción"]
+        tab1, tab2, tab3, tab4, tab5 = st.tabs(
+            ["Panorama general", "Clima", "Países", "Predicción", "Mapa mundial"]
         )
         with tab1:
             self.mostrar_panorama_general()
@@ -67,6 +73,8 @@ class Dashboard:
             self.mostrar_paises()
         with tab4:
             self.mostrar_prediccion()
+        with tab5:
+            self.mostrar_mapa()
 
     # ---------- Pestaña 1: Panorama general ----------
     def mostrar_panorama_general(self):
@@ -227,6 +235,20 @@ class Dashboard:
                 "Agrega `self.resultados_benchmarking = df_resultados` antes del `return` "
                 "en `ejecutar_benchmarking()` (en modelo_ml.py) y vuelve a entrenar."
             )
+
+
+    # ---------- Pestaña 5: Mapa mundial ----------
+    def mostrar_mapa(self):
+        st.subheader("Distribución mundial de turistas por país de origen")
+        st.caption("Pasa el mouse o haz clic sobre cada círculo para ver el detalle del país.")
+        mapa = self.mapas.generar_mapa_folium(self.df_turismo)
+        st_folium(mapa, use_container_width=True, height=550, returned_objects=[])
+        st.caption(
+            "Suma histórica de turistas por país, 2019-2025. El tamaño y color del círculo "
+            "reflejan la cantidad de turistas. Algunas categorías agregadas del ICT "
+            "(ej. 'Otros Caribe', 'Otros Europa') no corresponden a un país individual "
+            "y no aparecen en el mapa."
+        )
 
 
 if __name__ == "__main__":
