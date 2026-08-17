@@ -1,6 +1,5 @@
 """
 Clase GestorBaseDatos - conexión e integración con SQL Server
-Va dentro de: src/basedatos/gestor_basedatos.py
 """
 
 import pyodbc
@@ -8,7 +7,7 @@ import pandas as pd
 
 
 class GestorBaseDatos:
-    def __init__(self, servidor="LAPTOP-L4N4NE8F", base_datos="TurismoCR"):
+    def __init__(self, servidor="Gabriel", base_datos="TurismoCR"):
         self.servidor = servidor
         self.base_datos = base_datos
         self.conexion = None

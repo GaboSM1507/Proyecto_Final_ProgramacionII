@@ -22,7 +22,7 @@ class Utilidades:
     @staticmethod
     def validar_sin_nulos(df: pd.DataFrame, columnas: list = None) -> None:
         subconjutno = df[columnas] if columnas else df #____Filtramos para quedarnos solo con las columnas____#
-        nulos = subconjutno.isnull(),sum() #____Leemos los nulos en TRUE o FALSE y los sumamos____#
+        nulos = subconjutno.isnull().sum() #____Leemos los nulos en TRUE o FALSE y los sumamos____#
         nulos = nulos[nulos > 0]
         if not nulos.empty:
             raise ValueError(f"Se encontraron valores nulos en el dataset: {nulos}")
@@ -37,12 +37,12 @@ class Utilidades:
         return "".join(c for c in texto if not unicodedata.combining(c))
 
     @staticmethod
-    def formatear_numero(numero : float) -> str:
+    def formatear_numero(numero: float) -> str:
         #____Tranforma numero pegados como 1234567 a 1,234,567____#
         return f"{numero:,.0f}"
 
     @staticmethod
-    def codifficar_mes_ciclico(mes_numero = int) -> tuple:
+    def codificar_mes_ciclico(mes_numero: int) -> tuple:
         #____Tranforman el mes en variables continuas que capturan la estacionalidad____#
         angulo = 2 * np.pi * mes_numero / 12
         return round(float(np.sin(angulo)), 4), round(float(np.cos(angulo)), 4)
@@ -80,8 +80,8 @@ class Utilidades:
         print(f"Objeto guardado en {ruta}")
 
     @staticmethod
-    #____Cargamos los objetos____#
-    def cargar_objeto(ruta, str):
+    def cargar_objeto(ruta: str):
+        #____Cargamos los objetos____#
         if not os.path.exists(ruta):
             raise FileNotFoundError(f"No se encontró el archivo: {ruta}")
         return joblib.load(ruta)

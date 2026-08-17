@@ -1,6 +1,13 @@
 #____Generamos el Streamlit con 4 pestañas y filtros____#
 
 import os
+import sys
+
+RAIZ_PROYECTO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+RUTA_SRC = os.path.join(RAIZ_PROYECTO, "src")
+if RUTA_SRC not in sys.path:
+    sys.path.insert(0, RUTA_SRC)
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import streamlit as st
@@ -9,7 +16,6 @@ from eda.procesador_eda import ProcesadorEDA
 from helpers.utilidades import Utilidades
 from api.cliente_api import ClienteAPI
 
-RAIZ_PROYECTO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RUTA_CSV = os.path.join(RAIZ_PROYECTO, "data", "processed", "turismo.csv")
 RUTA_MODELO = os.path.join(RAIZ_PROYECTO, "modelos_guardados", "modelo_ml_entrenado.pkl")
 
