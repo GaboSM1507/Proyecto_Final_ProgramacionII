@@ -1,13 +1,13 @@
 # Análisis y Predicción del Turismo en Costa Rica
 
-Proyecto III / Final del curso **BD-143 — Programación II**
-Colegio Universitario de Cartago | I Cuatrimestre 2026
+Proyecto Final **BD-143 — Programación II**
+Colegio Universitario de Cartago | II Cuatrimestre 2026
 Profesor: Osvaldo González Chaves
 
 ## Integrantes
-- Gabriel (GitHub: GaboSM1507)
-- Jeremy
-- Derek
+- Jeremy Ramírez Pérez
+- Gabriel Solano Molina
+- Derek Barrantes Torres
 
 ## Descripción
 
@@ -15,7 +15,7 @@ Proyecto de ciencia de datos en Python que analiza el comportamiento del turismo
 
 ## Fuentes de datos
 
-**Turismo (ICT):** el ICT no publica un CSV/Excel descargable con el desglose por país y mes para varios años a la vez — solo lo reporta dentro de PDFs (Informes Semestrales y Anuarios). Se descargaron los **Informes Semestrales de Turismo** (2019-2025, I y II semestre cada uno) desde [ict.go.cr/es/estadisticas/informes-estadisticos.html](https://www.ict.go.cr/es/estadisticas/informes-estadisticos.html), y se escribió un script con la librería `pdfplumber` para extraer automáticamente el "Cuadro 1" (llegadas internacionales de turistas por país y mes) de cada PDF.
+**Turismo (ICT):** el ICT no publica un CSV/Excel descargable con el desglose por país y mes para varios años a la vez, solo lo reporta dentro de PDFs (Informes Semestrales y Anuarios). Se descargaron los **Informes Semestrales de Turismo** (2019-2025, I y II semestre cada uno) desde [ict.go.cr/es/estadisticas/informes-estadisticos.html](https://www.ict.go.cr/es/estadisticas/informes-estadisticos.html), y se escribió un script con la librería `pdfplumber` para extraer automáticamente el "Cuadro 1" (llegadas internacionales de turistas por país y mes) de cada PDF.
 
 Los totales anuales extraídos por el script se validaron contra las cifras oficiales publicadas en el Anuario Estadístico de Turismo del ICT y coincidieron exactamente.
 
@@ -37,6 +37,7 @@ proyecto_final_programacionii/
 │   ├── reports/figures/   → Gráficos generados por el EDA
 │   └── main.py            → Punto de entrada del proyecto
 ├── notebooks/
+│   └── exploracion_inicial.ipynb  → Notebook de presentación de resultados
 ├── data/
 │   ├── raw/informes_ict/  → PDFs originales del ICT
 │   └── processed/         → turismo.csv (dataset limpio)
@@ -58,7 +59,7 @@ python -m pip install -e .
 O instalando las dependencias sueltas:
 
 ```bash
-python -m pip install pandas pdfplumber requests pyodbc streamlit scikit-learn folium streamlit-folium plotly
+python -m pip install pandas pdfplumber requests pyodbc streamlit scikit-learn folium streamlit-folium plotly jupyter ipykernel
 ```
 
 > **Nota:** si tu computadora tiene Anaconda instalado además de tu entorno virtual, usa siempre `python -m pip install` (no solo `pip install`) para evitar que las librerías se instalen en el entorno equivocado.
@@ -103,6 +104,19 @@ Se comparan tres modelos de regresión (KNN, Regresión Lineal, Random Forest) u
 ## Mapa interactivo
 
 La pestaña "Mapa mundial" del dashboard muestra un mapa coroplético (con `Folium`, sobre tiles reales de OpenStreetMap/CartoDB) donde cada país aparece coloreado según su cantidad histórica de turistas hacia Costa Rica. De los 72 países/categorías del dataset, 67 se ubican en el mapa; 5 corresponden a categorías agregadas que el propio ICT reporta sin desglose por país individual (ej. "Otros Caribe", "Otros Europa") y por eso no tienen una ubicación geográfica única.
+
+## Notebook de presentación
+
+`notebooks/exploracion_inicial.ipynb` recorre los principales hallazgos del proyecto de forma narrativa: fuente de los datos, análisis exploratorio con los 6 gráficos y su interpretación, comparación de modelos de Machine Learning, el mapa mundial interactivo embebido, y las conclusiones finales. Reutiliza las mismas clases del proyecto (`ProcesadorEDA`, `Visualizador`, `Mapas`, `ModeloML`) en vez de duplicar código.
+
+Para correrlo:
+
+```bash
+python -m pip install jupyter ipykernel
+jupyter notebook notebooks/exploracion_inicial.ipynb
+```
+
+> Requiere haber corrido `python src/main.py` al menos una vez antes, para que existan `data/processed/turismo.csv` y `modelos_guardados/modelo_ml_entrenado.pkl`.
 
 ## Alcance y limitaciones
 
